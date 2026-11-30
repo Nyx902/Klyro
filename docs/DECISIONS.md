@@ -1,0 +1,68 @@
+# Engineering Decisions Log (DECISIONS.md)
+
+## ADR-0001: Private, Closed-Source, Local-First Baseline (2026-11-23)
+- **Decision**: Klyro V1 is strictly private, closed-source, local-first personal Windows 11 software with zero billing, accounts, license checks, subscriptions, or cloud telemetry.
+- **Source**: Frozen founder decisions (Rounds 1–6).
+
+## ADR-0002: Unified MSBuild Solution for Native C++20 + WinUI 3 (2026-11-23)
+- **Decision**: Use MSBuild (`Klyro.sln` + `.vcxproj` + `Directory.Build.props`) for all native targets (`Klyro.Core`, `Klyro.UI`, `Klyro.Core.Tests`) with C++20 and the matched VS MSVC toolset (`v145` on VS 2026 / `v143` on VS 2022).
+- **Rationale**: WinUI 3 XAML markup compilation, MIDLRT, C++/WinRT projection generation, and Windows App SDK packaging are first-class in MSBuild. Keeping all native code in one MSBuild solution avoids a fragile split build.
+
+## ADR-0003: Unpackaged Self-Contained Windows App SDK 1.7 Deployment (2026-11-23)
+- **Decision**: Configure `Klyro.UI` with `<WindowsPackageType>None</WindowsPackageType>` and `<WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>`.
+- **Rationale**: Workstation inspection showed Windows App Runtime 1.7 DDLM is not installed by default on every Windows 11 machine (e.g., hosts with only 1.8/2.x Main packages), while the 1.7 NuGet payload supports self-contained unpackaged deployment cleanly and aligns with a future classic EXE installer.
+
+## ADR-0004: npm Lockfile for Frontend Dependencies in Milestone 0 (2026-11-23)
+- **Decision**: Use `npm` (`package-lock.json`) rather than forcing a global `corepack enable` installation of `pnpm` during Milestone 0.
+- **Rationale**: `npm` ships with Node.js LTS without requiring elevated writes to `C:\Program Files\nodejs`, preserving non-destructive workstation bootstrap while maintaining deterministic lockfile builds. Can switch to `pnpm` later if founder prefers.
+
+## ADR-0005: Offline Virtual Host + Strict Typed WebView2 Bridge (2026-11-23)
+- **Decision**: Serve local Vite output via WebView2 `SetVirtualHostNameToFolderMapping("app.klyro.local", ...)` with `CoreWebView2HostResourceAccessKind::Deny`, block all external navigation/popups, verify `args.Source()` prefix on every incoming web message, enforce a 64 KiB frame cap, and route only allowlisted protocol v1 message types (`src/contracts/protocol.schema.json`).
+- **Rationale**: Prevents remote script injection, origin confusion, and arbitrary native command execution from WebView2.
+
+## ADR-0006: Borderless Notch Window, Native Tray/Hotkey Subclass, and Honest M1 Fixture Boundary (2026-11-23)
+- **Decision**: Render `Klyro.UI` as a borderless, Windows 11 rounded (`DWMWCP_ROUND`), always-on-top, switcher-hidden notch positioned strictly within the primary monitor `WorkArea` via `klyro::core::ComputeNotchRectPx`. Handle `WM_HOTKEY` (default `Alt+Shift+K` with collision detection and rollback), `Shell_NotifyIconW` system tray, `WM_DISPLAYCHANGE`/`WM_DPICHANGED`, and hide-on-close natively via `SetWindowSubclass`.
+- **Rationale**: Keeps global shortcut, tray, and multi-DPI clamping deterministic in native C++20 while preserving frontend draft and timeline state across hide/collapse transitions. Model picker and voice controls remain honestly marked unavailable/pending until Milestones 2+ wire real local backends.
+
+## ADR-0007: Native WinHTTP Loopback Ollama Adapter behind `ILocalModelEngine` (2026-11-23)
+- **Decision**: Implement `OllamaClient` (`src/native/core/src/OllamaClient.cpp`) using Windows-native WinHTTP (`winhttp.lib`) strictly restricted to loopback hosts (`127.0.0.1` / `localhost` / `::1`) behind an `ILocalModelEngine` interface (reserving a clean swap point for a future `llama.cpp` adapter). Run model probes and `/api/chat` NDJSON streaming on dedicated background threads with finite timeouts and immediate cancellation via `WinHttpCloseHandle`.
+- **Rationale**: Zero third-party HTTP dependencies, zero cloud fallback, responsive WinUI 3 UI thread, and deterministic offline verification via loopback mock-server integration tests in `Klyro.Core.Tests`.
+
+## ADR-0008: Deterministic Task Queue, CNG SHA-256 Approval Digests, and Independent Emergency Stop (2026-11-23)
+- **Decision**: Implement `TaskEngine` (`src/native/core/src/TaskEngine.cpp`) enforcing a single active execution lease, atomic queue persistence (`%LOCALAPPDATA%\Klyro\task_queue.json`, reconciling interrupted in-flight tasks as cancelled on restart without replay), fail-closed deterministic `R0`–`R4` risk classification, Windows CNG (`bcrypt.lib`) SHA-256 `previewDigest` validation with 120s TTL on `R3` approvals, and an independent native Emergency Stop (`Alt+Shift+X` global hotkey + tray item + UI button) that revokes leases and cancels any active Ollama stream immediately.
+- **Rationale**: Ensures neither the frontend nor an LLM can self-authorize sensitive actions, tamper with approval previews, replay uncertain side effects after a restart, or block Emergency Stop.
+
+## ADR-0009: Bounded COM UI Automation, In-Memory Scoped Capture, and Click-Through Layered Overlay (2026-11-23)
+- **Decision**: Use unmanaged COM `IUIAutomation` (`UiaAdapter.cpp`) with hard depth/node/time caps, automatic password-field redaction and write-blocking (`PASSWORD_FIELD_BLOCKED`), and read-back postcondition verification on `ValuePattern::SetValue`. Capture individual target windows on demand in memory via `PrintWindow` + WIC PNG (`ScreenCapture.cpp`) without writing raw screenshots to disk, and hide the transparent `WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE` `OverlayWindow` before capture or on Emergency Stop.
+- **Rationale**: Preferring semantic UIA controls over raw coordinates yields reliable, verifiable automation while minimizing incidental private screen exposure.
+
+## ADR-0010: Bounded FileBroker, ProcessBroker, and InputDriver with User-Interference Detection (2026-11-23)
+- **Decision**: Implement `FileBroker` (`FileBroker.h/.cpp`) with canonical root scoping (`weakly_canonical`), traversal (`..`) and restricted system/browser-profile/credential folder blocking, explicit `allowOverwrite` gating, and atomic temp-file + SHA-256 read-back verification. Implement `ProcessBroker` (`ProcessBroker.h/.cpp`) using `CreateProcessW` with quoted argument arrays (no shell interpolation), anonymous pipe stdout capture capped at 64 KiB, finite timeouts, and immediate `TerminateProcess` cancellation. Implement `InputDriver` (`InputDriver.h/.cpp`) using `SendInput` with target-PID verification, geometry-drift refusal, and `GetLastInputInfo`/cursor-delta user-interference detection.
+- **Rationale**: Keeps file, process, and fallback pointer/keyboard actions verifiable, strictly scoped, cancellable, and deferential to human input without granting arbitrary shell or filesystem access.
+
+## ADR-0011: Hardware-Aware Local Model Recommendations and Consent-Gated Ollama Management (2026-11-23)
+- **Decision**: Probe real Windows 11 hardware via Win32/DXGI (`HardwareProbe.h/.cpp`: CPU brand/threads, physical RAM, DXGI discrete GPU/VRAM excluding WARP software adapters, `%LOCALAPPDATA%` free disk, and local `ollama.exe` detection) to classify tiers (`high_vram`, `mid_vram`, `low_vram_or_ram`, `cpu_light`) and recommend compatible Hebrew/English and vision models. Require explicit `consentConfirmed: true` in Protocol v1 before starting local Ollama, pulling models via loopback `/api/pull` (streamed NDJSON progress + cancellation), or deleting local models via `/api/delete`.
+- **Rationale**: Ensures zero silent downloads or background service launches while giving users accurate, hardware-matched local model setup and manual catalog management.
+
+## ADR-0012: Atomic Crash-Recovering Local MemoryStore and Secret-Scrubbed Diagnostics (2026-11-23)
+- **Decision**: Persist user-editable local memories in `%LOCALAPPDATA%\Klyro\memory_store.json` (`MemoryStore.h/.cpp`) using UTF-8 JSON with atomic temp-file + `MoveFileExW(MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)` replacement and automatic quarantine of corrupted files (`.corrupt.bak`) on startup. Enforce explicit `confirmWipe: true` on `memory.wipe` and scrub Bearer tokens, `sk-...` API keys, `password=`/`token=` fields, and Windows user-profile paths (`\Users\<redacted>`) before exporting local diagnostics.
+- **Rationale**: Zero external database binary/ABI dependencies, full UTF-8 Hebrew/English fidelity, crash resilience, and privacy-safe local diagnostics.
+
+## ADR-0013: Self-Contained Private Release Packaging and SHA-256 Verified Opt-In Updates (2026-11-23)
+- **Decision**: Package `Release|x64` Klyro as a self-contained private Windows 11 bundle (`scripts/package-release.ps1` + `scripts/install-local.ps1`, emitting a SHA-256 manifest in gitignored `dist/`) verified by clean-directory extraction and live `--self-test-bridge` execution. Validate update manifests with HTTPS-only URLs, SemVer ordering, and Windows CNG SHA-256 verification (`UpdateChecker.h/.cpp`), with zero automatic installation and launch-on-login disabled by default.
+- **Rationale**: Guarantees reproducible private V1 RC artifacts with cryptographic integrity verification and zero silent background updates or startup persistence.
+
+## ADR-0014: Cursor-Anchored Companion, Screen-Aware Instant Ask, Guidance Overlay, and Local Voice (2026-11-23)
+- **Decision**: Extend `NotchGeometry` with `AnchorMode::Cursor` (`ComputeCursorAnchoredRectPx` clamped inside the active cursor monitor work area), add `OverlayWindow::ShowGuidanceCue` with window-rect tracking (`WM_TIMER`) for on-screen pointer cues, enable `autoScreenContext` instant screen+UIA attachment in `StartChatStream`, and implement local `VoiceEngine` (`waveIn` 16kHz mono PCM capture + optional local `whisper-cli.exe` ASR + Windows SAPI `ISpVoice` TTS with instant cancellation) behind Protocol v1 (`notch.setAnchorMode`, `chat.setScreenContext`, `voice.*`).
+- **Rationale**: Delivers a cursor-adjacent, voice-first, screen-aware desktop companion experience while preserving strict WinUI/Core layer separation, offline privacy, and zero cloud fallback.
+
+- **ADR-0015 — Visual Action Parsing & `[0,1000]` Coordinate Grounding (`ActionParser`)**: Adapt UI-TARS (`@gui-agent/action-parser`, `@gui-agent/shared`, Apache-2.0) multi-format VLM action parsing (`<think>`, `Thought:/Action:`, XML/JSON/tagged coordinates) and `[0,1000]` + capture-scale coordinate normalization natively in C++20 without Electron, Node, or npm runtime dependencies.
+- **ADR-0016 — Ollama Capability Probing & Dynamic Context (`OpenTARS` pattern)**: Probe `/api/show` to surface true `vision`/`tools`/`thinking` capabilities and parameter/quantization hints, exclude `:cloud`/`-cloud` tags from local auto-selection, and scale `num_ctx` (`8192`–`16384`) dynamically from `HardwareProbe` memory measurements.
+- **ADR-0017 — Native WinRT OCR (`Windows.Media.Ocr`) & SoM Grounding**: Implement zero-external-runtime OCR via C++/WinRT `Windows::Media::Ocr::OcrEngine` (adapted from `windows-computer-use-mcp`, MIT) alongside Set-of-Mark numbered capture overlays, `HasVisiblePixels` frame validation, UWP adaptive bounding rects, and `SessionIds` persistent UIA handles (`screen-use` / `UFO`, MIT; zero GPL-3.0 `uia-agent` source/linkage).
+- **ADR-0018 — Unified Policy-Gated Agent Orchestrator (`AgentOrchestrator`)**: Route all real desktop/file/shell agent actions through `TaskEngine` (`R0`–`R4` fail-closed policy + SHA-256 `ApprovalChallenge` binding + rate limits + `StuckType` loop reflection + `RetryPolicy`) rather than allowing unbrokered model loop execution.
+- **ADR-0019 — Windows Inbox SQLite (`winsqlite3`) Persistence & Scheduler**: Upgrade `Klyro.Memory` storage to native `winsqlite3.lib` / `winsqlite3.dll` (built into Windows 11) with migration/recovery guarantees for conversations, task queues, approved memories, experience traces, control vocabulary aliases, and permission-gated local `Scheduler` jobs (`OpenTARS` pattern).
+- **ADR-0020 — Supervised Stdio-Only MCP Broker (`McpBroker`)**: Support optional local MCP tool servers strictly over supervised child-process stdio transport behind `TaskEngine` `R0`–`R4` risk gates and allowlists; prohibit unauthenticated localhost HTTP/WebSocket control endpoints.
+
+- **ADR-0021 — Local-First Real-Time Voice Pipeline (`WasapiAudioEngine`, `SpeechProcessor`, `VoiceWorkerClient`)**: Implement native WASAPI capture/render with lock-free SPSC ring buffers, NLMS acoustic echo cancellation, `IMMNotificationClient` hotplug recovery, and real 16-band waveform metering in C++20; process LLM deltas incrementally via `StreamingSpeechSegmenter`; and supervise a local Python voice worker (`klyro_voice_worker.py`) over stdin/stdout JSON-Lines in a Windows `JobObject` for Silero VAD (MIT), Faster-Whisper (MIT), Kokoro 82M (Apache-2.0, default TTS), and optional Chatterbox Multilingual (MIT, Hebrew + expressiveness), with Windows SAPI (`ISpVoice`) fallback.
+
+- **ADR-0022 — User-Approved Desktop Control Tool Layer (`DesktopControlSession`)**: Desktop mouse/keyboard control is off by default (`desktopControlEnabled: false`), requires explicit `R3_Sensitive` `ApprovalChallenge` approval stating the goal and target app before any pointer movement or typing, enforces foreground-window (`GetForegroundWindow()`), per-monitor DPI (`GetDpiForWindow()`), ambiguity rejection, UIA-first preference, password/payment/secure-desktop/elevated-window blocking, and final-action stops in the C++20 tool layer, and supports immediate `Escape` (`WH_KEYBOARD_LL` + UI) / Stop-button revocation that clears queued actions and requires fresh approval. First version is scoped to Notepad and Klyro's test window.

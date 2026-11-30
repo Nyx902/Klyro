@@ -1,0 +1,63 @@
+/* Original Klyro matte obsidian black design tokens (dark-only for V1) */
+:root {
+  color-scheme: dark;
+
+  /* Matte Black-to-Gray Surfaces */
+  --klyro-canvas: #070709;
+  --klyro-surface-1: #0e0f13;
+  --klyro-surface-2: #191a20;
+  --klyro-surface-3: #22242b;
+  --klyro-surface-hover: #292b33;
+  --klyro-surface-gradient: linear-gradient(180deg, #070709 0%, #0e0f13 38%, #18191f 74%, #23252c 100%);
+  --klyro-grid-line: rgba(255, 255, 255, 0.034);
+
+  /* Crisp Hairline Borders */
+  --klyro-border: rgba(255, 255, 255, 0.075);
+  --klyro-border-strong: rgba(255, 255, 255, 0.13);
+
+  /* Typography */
+  --klyro-text-primary: #f4f4f5;
+  --klyro-text-secondary: #a1a1aa;
+  --klyro-text-muted: #71717a;
+
+  /* Refined Matte Monochrome Accent */
+  --klyro-accent: #f4f4f5;
+  --klyro-accent-soft: rgba(255, 255, 255, 0.08);
+  --klyro-accent-border: rgba(255, 255, 255, 0.22);
+
+  /* Semantic status (used strictly for real runtime states) */
+  --klyro-success: #34d399;
+  --klyro-warning: #fbbf24;
+  --klyro-error: #f87171;
+  --klyro-info: #93c5fd;
+
+  /* Spacing (8px base, 4px half-step) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 220ms;
+  --duration-normal: 460ms;
+
+  /* Typography scale */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}

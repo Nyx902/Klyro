@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{7A6D4A1F-8D2B-4F7A-9B3B-1D8A9C2F0001}</ProjectGuid>
+    <ProjectName>Klyro.Core</ProjectName>
+    <RootNamespace>KlyroCore</RootNamespace>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <ResolveNuGetPackages>true</ResolveNuGetPackages>
+    <CppWinRTOptimized>true</CppWinRTOptimized>
+    <CppWinRTProjectLanguage>C++/WinRT</CppWinRTProjectLanguage>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_DEBUG;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.CppWinRT" Version="2.0.240405.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClInclude Include="include\klyro\core\ActionParser.h" />
+    <ClInclude Include="include\klyro\core\AgentOrchestrator.h" />
+    <ClInclude Include="include\klyro\core\BridgeProtocol.h" />
+    <ClInclude Include="include\klyro\core\DesktopActionRouter.h" />
+    <ClInclude Include="include\klyro\core\DesktopControlSession.h" />
+    <ClInclude Include="include\klyro\core\FileBroker.h" />
+    <ClInclude Include="include\klyro\core\HardwareProbe.h" />
+    <ClInclude Include="include\klyro\core\InputDriver.h" />
+    <ClInclude Include="include\klyro\core\McpBroker.h" />
+    <ClInclude Include="include\klyro\core\MemoryStore.h" />
+    <ClInclude Include="include\klyro\core\NotchGeometry.h" />
+    <ClInclude Include="include\klyro\core\OcrEngine.h" />
+    <ClInclude Include="include\klyro\core\OllamaClient.h" />
+    <ClInclude Include="include\klyro\core\OriginPolicy.h" />
+    <ClInclude Include="include\klyro\core\ProcessBroker.h" />
+    <ClInclude Include="include\klyro\core\Scheduler.h" />
+    <ClInclude Include="include\klyro\core\ScreenCapture.h" />
+    <ClInclude Include="include\klyro\core\SpeechProcessor.h" />
+    <ClInclude Include="include\klyro\core\SystemInfo.h" />
+    <ClInclude Include="include\klyro\core\TaskEngine.h" />
+    <ClInclude Include="include\klyro\core\UiaAdapter.h" />
+    <ClInclude Include="include\klyro\core\UpdateChecker.h" />
+    <ClInclude Include="include\klyro\core\VoiceEngine.h" />
+    <ClInclude Include="include\klyro\core\VoiceWorkerClient.h" />
+    <ClInclude Include="include\klyro\core\WasapiAudioEngine.h" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClCompile Include="src\ActionParser.cpp" />
+    <ClCompile Include="src\AgentOrchestrator.cpp" />
+    <ClCompile Include="src\BridgeProtocol.cpp" />
+    <ClCompile Include="src\DesktopActionRouter.cpp" />
+    <ClCompile Include="src\DesktopControlSession.cpp" />
+    <ClCompile Include="src\FileBroker.cpp" />
+    <ClCompile Include="src\HardwareProbe.cpp" />
+    <ClCompile Include="src\InputDriver.cpp" />
+    <ClCompile Include="src\McpBroker.cpp" />
+    <ClCompile Include="src\MemoryStore.cpp" />
+    <ClCompile Include="src\NotchGeometry.cpp" />
+    <ClCompile Include="src\OcrEngine.cpp" />
+    <ClCompile Include="src\OllamaClient.cpp" />
+    <ClCompile Include="src\OriginPolicy.cpp" />
+    <ClCompile Include="src\ProcessBroker.cpp" />
+    <ClCompile Include="src\Scheduler.cpp" />
+    <ClCompile Include="src\ScreenCapture.cpp" />
+    <ClCompile Include="src\SpeechProcessor.cpp" />
+    <ClCompile Include="src\SystemInfo.cpp" />
+    <ClCompile Include="src\TaskEngine.cpp" />
+    <ClCompile Include="src\UiaAdapter.cpp" />
+    <ClCompile Include="src\UpdateChecker.cpp" />
+    <ClCompile Include="src\VoiceEngine.cpp" />
+    <ClCompile Include="src\VoiceWorkerClient.cpp" />
+    <ClCompile Include="src\WasapiAudioEngine.cpp" />
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

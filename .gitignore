@@ -1,0 +1,72 @@
+# Native build outputs
+[Bb]in/
+[Oo]bj/
+x64/
+Win32/
+ARM64/
+.vs/
+*.user
+*.suo
+*.aps
+*.ncb
+*.opendb
+*.opensdf
+*.sdf
+*.cachefile
+*.VC.db
+*.VC.VC.opendb
+*.ipch
+*.pdb
+*.ilk
+*.obj
+*.tlog
+*.lastbuildstate
+Generated Files/
+packages/
+
+# Frontend build outputs
+src/frontend/node_modules/
+src/frontend/dist/
+src/frontend/coverage/
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local runtime state, secrets, logs, screenshots, databases (NEVER COMMIT)
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.log
+*.env
+.env*
+secrets/
+credentials/
+screenshots/
+captures/
+*.dmp
+*.crash
+
+# Model weights and installers (NEVER COMMIT)
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.bin
+*.msi
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+artifacts/
+release-output/
+
+# Test temporary output
+test-results/
+tmp/
+
+# Python bytecode
+__pycache__/
+*.py[cod]

@@ -1,0 +1,9 @@
+* text=auto eol=crlf
+*.sh text eol=lf
+*.png binary
+*.ico binary
+*.svg text eol=lf
+*.sln text eol=crlf
+*.vcxproj text eol=crlf
+*.props text eol=crlf
+*.targets text eol=crlf
